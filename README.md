@@ -5,33 +5,12 @@
   </picture>
 </p>
 
-<p align="center">Grupo de ofertas no piloto automático: garimpa, troca o link pela sua tag e dispara no WhatsApp.</p>
+<p align="center">Grupo de ofertas no piloto automático: coleta ofertas, aplica suas tags de afiliado e publica nos canais configurados.</p>
 
 
-## ⚠️ Atualização importante (troca de links)
+# Pega Oferta
 
-Se você instalou antes desta versão, **atualize** (`git pull`) e confira suas tags em **Contas de Afiliado**:
-
-- **Mercado Livre:** o link agora leva `matt_word` **e** `matt_tool`. Antes ia só o `matt_tool`, que não identifica a conta. Cole de novo o link gerado no Gerador de Links do ML.
-- **Shopee:** dá para ligar a **API oficial** (AppID + Secret) e o sistema passa a gerar o link curto `s.shopee.com.br`, que é o jeito garantido de creditar.
-- **AliExpress:** a chave agora vai pelo deep link oficial `s.click.aliexpress.com`.
-- **Awin:** o link mantém o ID da loja e troca só o seu Publisher ID (antes saía com `awinmid=0`).
-- **Lojas trocadas:** sites com domínio terminando em "a.com" (ex.: `loja.com.br`) eram confundidos com a Amazon. Corrigido.
-
-Valeu ao [@eduardomrigo](https://x.com/eduardomrigo) pelo toque.
-
-## Pedágio
-
-O Pega Oferta é grátis para sempre. O pedágio é outro, e não custa nada:
-
-1. Seguir o **[@mongarde_](https://x.com/mongarde_)** no X.
-2. Cadastrar o seu projeto no ranking do **[mamaevireidev.com.br](https://mamaevireidev.com.br)**.
-3. Dar uma força ao **[Clara Finance](https://github.com/cesaroeduardo/clara-finance?utm_source=mamaevireidev&utm_medium=ranking&utm_campaign=clara-finance&mvd_cid=zVTQdltE9CLQS7Yf)**, projeto de um amigo (uma estrela já ajuda).
-4. Seguir o **[@joaoedicao](https://x.com/joaoedicao)** no X.
-
-Dentro do sistema, a seção **Pedágio** tem os mesmos links.
-
-Motor de grupo de ofertas completo, aberto e grátis. Você baixa, roda no seu computador ou numa VPS e liga as suas próprias contas de afiliado:
+Plataforma de código aberto para coletar e publicar ofertas com links de afiliado. Você baixa, roda no seu computador ou numa VPS e liga as suas próprias contas de afiliado:
 
 - **Fontes** — 10 fontes gratuitas do Brasil (Promobit, Canaltech, Adrenaline, Tecnoblog…) ligadas em 1 clique, mais qualquer feed RSS. Coleta a cada 20 segundos.
 - **Espelho** — escuta grupos de ofertas do WhatsApp que você já participa, arranca o link do concorrente e põe a sua tag.
@@ -43,21 +22,15 @@ Motor de grupo de ofertas completo, aberto e grátis. Você baixa, roda no seu c
 - **Pedidos VIP** — quem pede um produto no seu privado ("quero air fryer até 300") é avisado quando a oferta aparece.
 - **API** — tudo que importa um agente (Claude Code, n8n, Make, OpenBot) faz por `/api/v1`.
 
-Nada de tag minha aqui dentro: cada pessoa cola as dela no painel, e tudo fica no seu banco local.
-
-<p align="center">
-  <img src="docs/prints/acesso.png" alt="Tela de acesso do Pega Oferta" width="820">
-</p>
-
----
+Configure suas próprias tags no painel. As configurações são armazenadas no banco SQLite local.
 
 ## Começar em 3 comandos
 
 Precisa do [Node.js 22.5+](https://nodejs.org) (Mac, Windows ou Linux). O banco é SQLite nativo do Node, não precisa instalar nada além disso.
 
 ```bash
-git clone https://github.com/matheusmongarde/pega-oferta.git
-cd pega-oferta
+git clone https://github.com/dutragusta/Pega-oferta1.git
+cd Pega-oferta1
 ./instalar.sh        # no Windows: instalar.bat (ou dois cliques nele)
 ```
 
@@ -105,15 +78,15 @@ Cole em **Contas de Afiliado**. Não sabe qual é a sua? Gere um link no portal 
 | `POST` | `/api/v1/disparar` | dispara uma oferta nos grupos escolhidos |
 | `GET` / `POST` | `/api/v1/cupons` | lista ou cadastra cupons no Radar |
 
-## Subir em produção
+## Hospedar em uma VPS ou com Docker
 
 ### VPS (Ubuntu/Debian)
 
 ```bash
-./instalar.sh                    # instala e sobe uma vez para criar a conta
-npm run build
-npm i -g pm2 && pm2 start "npm run tudo" --name pega-oferta && pm2 save
+./instalar.sh
 ```
+
+Para executar a operação completa na VPS, mantenha `npm run tudo` ativo em um gerenciador de processos. Neste projeto, esse comando inicia o Next.js em modo de desenvolvimento. O comando `npm run build && npm start` serve apenas o painel.
 
 Coloque o domínio em `NEXT_PUBLIC_APP_URL` (copie `.env.example` para `.env`) para os links curtos e a vitrine saírem com o endereço certo.
 
@@ -123,7 +96,7 @@ Coloque o domínio em `NEXT_PUBLIC_APP_URL` (copie `.env.example` para `.env`) p
 docker compose up -d --build
 ```
 
-O WhatsApp por QR precisa de uma máquina ligada o tempo todo: seu computador ou uma VPS.
+O Docker Compose atual sobe apenas o painel e persiste o SQLite em `dados/`. Para executar também o WhatsApp, o coletor contínuo e o piloto automático, use a instalação completa.
 
 ## Comandos
 
@@ -148,7 +121,7 @@ O WhatsApp por QR precisa de uma máquina ligada o tempo todo: seu computador ou
 
 - Tudo fica na pasta `dados/` (SQLite) e as sessões do WhatsApp em `servicos/whatsapp/.sessao*`. As duas estão no `.gitignore`.
 - Senha com `scrypt` e sessão em cookie `HttpOnly` assinado.
-- Nenhum dado, token ou link de afiliado vai para servidor de terceiro.
+- O sistema se comunica com fontes de ofertas, lojas e canais configurados. Os canais recebem o conteúdo enviado, incluindo os links de afiliado quando presentes.
 
 ## Estrutura
 
@@ -162,4 +135,6 @@ extensao-chrome/    extensão para capturar oferta direto da loja
 scripts/tudo.mjs    sobe tudo junto + coletor de 20s + piloto
 ```
 
-MIT. Use, mude, venda o seu grupo com ele. Só não esquece de seguir o [@mongarde_](https://x.com/mongarde_).
+## Licença
+
+Distribuído sob a licença [MIT](LICENSE).

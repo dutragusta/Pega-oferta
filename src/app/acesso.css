@@ -164,13 +164,6 @@
   margin-top: 26px;
 }
 
-.ac-pedagio {
-  margin: 0;
-  text-align: center;
-  font-size: 13px;
-  color: var(--ac-tinta-3);
-}
-.ac-pedagio a,
 .ac-link {
   color: var(--ac-destaque);
   text-decoration: underline;

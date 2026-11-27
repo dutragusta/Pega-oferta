@@ -5,7 +5,6 @@ echo ""
 echo "========================================================="
 echo "   PEGA-OFERTA | Ofertas no Piloto Automático"
 echo "   Projeto aberto (MIT) · Grátis para sempre"
-echo "   Pedágio: seguir @mongarde_ e @joaoedicao no X"
 echo "========================================================="
 echo ""
 

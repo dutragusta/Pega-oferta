@@ -144,50 +144,6 @@ function BotaoTemaLua() {
   );
 }
 
-/** Cancela do pedagio pulando (igual ao garimpo). Some quando os 4 itens forem pagos. */
-function Cancela() {
-  return (
-    <span
-      className="pulso-pedagio relative grid h-6 w-7 shrink-0 place-items-center rounded-full bg-[#e3ad35]/15"
-      title="Pedágio pendente"
-      aria-label="Pedágio pendente"
-    >
-      <svg viewBox="0 0 24 20" className="cancela-pula h-[15px] w-[18px] overflow-visible" aria-hidden>
-        <rect x="3" y="7" width="4" height="12" rx="1.5" fill="#3d4450" />
-        <rect x="1.5" y="17.5" width="7" height="2.5" rx="1" fill="#3d4450" />
-        <g className="cancela-braco">
-          <rect x="4" y="8" width="19" height="4" rx="2" fill="#fff" stroke="#c0262d" strokeWidth="0.8" />
-          <path d="M8 8h3l-2 4H6zM14 8h3l-2 4h-3zM20 8h2.5v1.5L21 12h-3z" fill="#c0262d" />
-        </g>
-        <circle cx="5" cy="10" r="1.6" fill="#e3ad35" />
-      </svg>
-    </span>
-  );
-}
-
-/** Ainda falta pagar o pedagio? (guardado no navegador pela pagina Pedagio) */
-function usePedagioPendente(total = 4) {
-  const [pendente, setPendente] = useState(false);
-  useEffect(() => {
-    const ler = () => {
-      try {
-        const pagos = JSON.parse(localStorage.getItem("pega-oferta:pedagio") || "[]") as string[];
-        setPendente(!Array.isArray(pagos) || pagos.length < total);
-      } catch {
-        setPendente(true);
-      }
-    };
-    ler();
-    window.addEventListener("storage", ler);
-    window.addEventListener("pega-oferta:pedagio", ler);
-    return () => {
-      window.removeEventListener("storage", ler);
-      window.removeEventListener("pega-oferta:pedagio", ler);
-    };
-  }, [total]);
-  return pendente;
-}
-
 interface MenuItem {
   href: string;
   label: string;
@@ -214,7 +170,6 @@ export function Sidebar({
   const pathname = usePathname();
   const [abertoMobile, setAbertoMobile] = useState(false);
   const [recolhido, alternar] = useRecolhido();
-  const pedagioPendente = usePedagioPendente();
 
   useEffect(() => {
     setAbertoMobile(false);
@@ -328,13 +283,6 @@ export function Sidebar({
           corBg: "var(--sec-ajustes-bg)",
           corFg: "var(--sec-ajustes-fg)",
           externo: true,
-        },
-        {
-          href: "/pedagio",
-          label: "Pedágio",
-          icon: Ticket,
-          corBg: "var(--sec-ajustes-bg)",
-          corFg: "var(--sec-ajustes-fg)",
         },
         {
           href: "/conta",
@@ -503,11 +451,6 @@ export function Sidebar({
                     </span>
 
                     {!mini && <span className="flex-1 truncate">{item.label}</span>}
-
-                    {!mini && item.href === "/pedagio" && pedagioPendente && <Cancela />}
-                    {mini && item.href === "/pedagio" && pedagioPendente && (
-                      <span className="pulso-pedagio absolute right-1 top-1 h-2 w-2 rounded-full bg-[#e3ad35]" />
-                    )}
 
                     {!mini && item.conta !== undefined && item.conta > 0 && (
                       <span
